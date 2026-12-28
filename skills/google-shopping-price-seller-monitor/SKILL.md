@@ -1,0 +1,140 @@
+---
+name: google-shopping-price-seller-monitor
+description: Monitor Google Shopping prices and sellers for product keywords or SKUs, with multi-seller offers, direct merchant links, price spread, MAP violation checks, unauthorized-seller flags and price or seller changes since the last run. Use when the user asks to track Google Shopping prices, compare sellers for a product, check MAP compliance, find unauthorized resellers, or watch competitor prices over time.
+license: MIT
+compatibility: Needs the hosted Apify MCP server connected to field_drifter/google-shopping-price-seller-monitor, or an Apify API token for the Apify API. Live data needs a paid Apify plan.
+metadata:
+  author: Field Drifter
+  actor: field_drifter/google-shopping-price-seller-monitor
+  mcp-tool: field_drifter--google-shopping-price-seller-monitor
+---
+
+# Google Shopping price and seller monitor
+
+Runs the Apify Actor [Google Shopping Price & Seller Monitor](https://apify.com/field_drifter/google-shopping-price-seller-monitor). For each product keyword or SKU it returns the Google Shopping listings, then looks up the sellers of the matching products and reports the lowest, highest and median price, the price spread, the buy-box seller, direct merchant links, MAP violations, sellers outside an approved list, and changes since the previous run.
+
+## Connect
+
+MCP server URL:
+
+```text
+https://mcp.apify.com?tools=field_drifter/google-shopping-price-seller-monitor
+```
+
+The Actor is exposed as the tool `field_drifter--google-shopping-price-seller-monitor`. The server also adds `get-actor-run`, `get-dataset-items`, `get-key-value-store-record` and `abort-actor-run`. Client configs are in the repository README. Official MCP Registry ID: `io.github.field-drifter/google-shopping-price-seller-monitor`.
+
+## Modes
+
+| `mode` | What it does | Needs |
+|---|---|---|
+| `search_and_sellers` (default) | Searches each query, then looks up the sellers of up to `maxSellerLookupsPerQuery` matching products per query | `queries` |
+| `search` | Keyword search only, up to 40 product listings per query, no seller lookups | `queries` |
+| `seller_lookup` | Seller lists for products already known by their IDs, with no search step | `sellerTargets`, each with `product_id`, `gid` and `data_docid` |
+
+## Inputs
+
+| Input | Type | Default | Notes |
+|---|---|---|---|
+| `mode` | string | `"search_and_sellers"` | See modes above |
+| `queries` | array of strings | `["Dyson V15 Detect"]` | Product keywords or SKU names, up to 100 per run, each up to 200 characters. Required in `search` and `search_and_sellers` modes. Duplicates removed. Each query is billed as one `shopping-search` |
+| `sellerTargets` | array of objects | `[]` | For `seller_lookup` mode, up to 100 per run. Each object needs `product_id`, `gid` and `data_docid` together; a target missing any of the three is skipped and reported, not looked up. Optional per target: `title`, `mapPrice`, `authorizedSellers` (these override the run-level values for that product) |
+| `location` | string | `"US"` | One of 27 markets: `US`, `GB`, `CA`, `AU`, `DE`, `FR`, `ES`, `IT`, `NL`, `SE`, `NO`, `DK`, `FI`, `BE`, `AT`, `CH`, `IE`, `PL`, `PT`, `JP`, `SG`, `NZ`, `MX`, `BR`, `IN`, `AE`, `KR`. One market per run |
+| `language` | string | `"en"` | `en`, `de`, `fr`, `es`, `it`, `nl` |
+| `expectedBrand` | string | none | Brand used to check that the search returned the right product family. **Set it to the user's brand.** If the results fall below `minBrandMatchRatio`, the Actor retries the search once, then sets `lowRelevanceWarning` and skips seller lookups for that query |
+| `minBrandMatchRatio` | number | `0.2` | 0.05 to 1.0. Share of results that must match the brand or query words |
+| `maxSellerLookupsPerQuery` | integer | `3` | 0 to 10. Matching products per query that get a full seller lookup in `search_and_sellers` mode. Each lookup is billed |
+| `mapPrice` | number | none | Minimum Advertised Price. Eligible new, in-stock offers listed below it are flagged as MAP violations |
+| `authorizedSellers` | array of strings | `[]` | Approved seller names, case-insensitive, up to 200. Any other seller on a monitored product is listed in `unauthorizedSellers` |
+| `excludeUsedFromMap` | boolean | `true` | Leaves used, refurbished, open-box and out-of-stock offers out of MAP flags. They still appear in the seller list |
+| `diffMode` | boolean | `false` | Compares this run with the previous snapshot of the same watchlist and reports price changes, new or removed sellers, buy-box switches and MAP changes. Not billed separately |
+| `watchlistKey` | string | `"default-watchlist"` | Names the saved snapshot for Diff Mode. 1-64 letters, numbers, hyphens or underscores. Use one key per product set or client |
+| `diffStoreName` | string | `"field-drifter-shopping-diff"` | Named key-value store that keeps the snapshots between runs. 3-63 letters, numbers or hyphens |
+| `onlyChanges` | boolean | `false` | With Diff Mode on and a baseline present, outputs only products that changed |
+| `maxCostUsd` | number | none | Spend ceiling for the run, at least `$0.03`. The Actor stops before any new lookup that would go over it |
+| `demoMode` | boolean | `false` | Returns sample records with the same fields, no live lookup, no charge |
+
+Free Apify plans always get sample records at no charge. Live Google Shopping data needs a paid Apify plan. If the user sets a maximum charge per run, it must be at least `$0.03`.
+
+The IDs for `sellerTargets` come from earlier results: each product row carries `productId`, `gid` and `dataDocid`. Pass them back as `product_id`, `gid` and `data_docid`.
+
+## Pricing
+
+Billed per event by Apify. The price depends on the user's Apify plan tier.
+
+| Event | What it bills | FREE / BRONZE | SILVER | GOLD |
+|---|---|---|---|---|
+| `run-start` | Once per paid run (base price) | $0.018 | $0.0165 | $0.015 |
+| `shopping-search` | One keyword or SKU search, up to 40 listings | $0.045 | $0.041 | $0.038 |
+| `seller-lookup` | One product's seller list, up to 10 sellers, per lookup that returned a successful result | $0.012 | $0.011 | $0.010 |
+
+Examples at FREE / BRONZE prices: one search is $0.018 + $0.045 = $0.063; one search plus 3 seller lookups is $0.099; one direct seller lookup is $0.018 + $0.012 = $0.030. Sample runs, including every run on a free plan, are not charged. Current prices are on the Store page.
+
+## How to run
+
+1. If the user wants to see the output fields first, or is on a free plan, run with `"demoMode": true` and say the records are sample data.
+2. Get the product keywords or SKUs, the brand, and the market. Set `expectedBrand` to the user's brand when you know it; otherwise the Actor derives the match words from each query.
+3. Put all queries in one `queries` array so the check is one run, not one run per query.
+4. Keep `maxSellerLookupsPerQuery` at 3 unless the user wants more products audited per query. Use `"mode": "search"` when the user only needs listing prices.
+5. Add `mapPrice` and `authorizedSellers` only if the user gives them. For change tracking, set `"diffMode": true` and a stable `watchlistKey`.
+6. Start the run asynchronously. Seller lookups run through an upstream queue and a batch can take 1 to 4 minutes, so do not wait on one blocking call. Start the run, then check it with `get-actor-run` until it finishes. A run that is still going is not an empty result.
+7. Read the dataset rows and the `SUMMARY` record. Check `sampleMode` before presenting prices as real, and check `lowRelevanceWarning` before trusting a product match. Report MAP violations and unauthorized sellers first.
+
+## Example prompts
+
+- "Who sells the Dyson V15 Detect on Google Shopping in the US, and what is the price spread?"
+- "Check whether any seller lists the Sony WH-1000XM5 below our MAP of $348, ignoring used offers."
+- "Track prices for these 5 SKUs every day and tell me what changed since yesterday." Input: `{"diffMode": true, "watchlistKey": "daily-skus"}`
+- "Show me a sample of the Google Shopping monitor output first." Input: `{"demoMode": true}`
+
+```json
+{
+  "mode": "search_and_sellers",
+  "queries": ["Sony WH-1000XM5"],
+  "expectedBrand": "Sony",
+  "location": "US",
+  "maxSellerLookupsPerQuery": 3,
+  "mapPrice": 348,
+  "authorizedSellers": ["Best Buy", "Sony"],
+  "diffMode": true,
+  "watchlistKey": "sony-audio"
+}
+```
+
+Direct seller lookup for a product found in an earlier run:
+
+```json
+{
+  "mode": "seller_lookup",
+  "sellerTargets": [
+    {
+      "product_id": "PRODUCT_ID_FROM_EARLIER_ROW",
+      "gid": "GID_FROM_EARLIER_ROW",
+      "data_docid": "DATA_DOCID_FROM_EARLIER_ROW",
+      "mapPrice": 348
+    }
+  ]
+}
+```
+
+## Output
+
+Each dataset row is one product. `recordType` is `product_sellers` (seller lookup done), `search_listing` (search result without a seller lookup), `skipped_target` (a `sellerTargets` entry missing IDs) or `error`.
+
+Product fields: `query`, `productId`, `gid`, `dataDocid`, `title`, `currency`, `minPrice`, `maxPrice`, `medianPrice`, `priceSpreadPct`, `sellerCount`, `buyBoxWinner`, `mapPrice`, `mapViolation`, `mapViolationCount`, `unauthorizedSellers`, `brandMatchRatio`, `lowRelevanceWarning`, `diff`, `sellers`, `sampleMode`, `checkedAt`.
+
+Each entry in `sellers` has the seller name, domain, direct merchant URL, price, shipping, total price, condition and availability, plus MAP and authorized flags. Total price is the listed price plus listed shipping; tax is not included, and shipping that Google does not list is unknown, not free. Offers without a stated condition from marketplace sellers are marked as condition unknown.
+
+`diff` is filled when Diff Mode is on: `diffStatus` (`baseline_seeded`, `compared`, `skipped_unreliable`), price change, new and removed sellers, buy-box change and MAP change. The first run of a watchlist only saves the baseline. Failed, empty or low-relevance results are not compared and do not overwrite the saved snapshot.
+
+The `SUMMARY` key-value record holds `sampleMode`, `sampleReason` (`demo_mode` or `free_plan_gate`), `mode`, `queriesProcessed`, seller lookup counts, `lowRelevanceQueries`, `mapViolationsFound`, `diffModeEnabled`, `watchlistKey`, `budgetStopped`, `eventsCharged` and `errors`.
+
+## Troubleshooting
+
+- **Rows have `sampleMode: true`**: sample mode or a free Apify plan. The prices are not live.
+- **`lowRelevanceWarning: true`**: Google Shopping returned products that do not match the brand. Check `expectedBrand` and make the query more specific (brand plus model).
+- **Seller target skipped**: it was missing `product_id`, `gid` or `data_docid`. All three are required.
+- **Input error about queries**: `queries` is required in `search` and `search_and_sellers` modes. There is no `keywords` input.
+- **`watchlistKey` rejected**: use only letters, numbers, hyphens and underscores, up to 64 characters.
+- **`diff` shows `baseline_seeded`**: the first run of this watchlist has nothing to compare with.
+- **Run stops early or `budgetStopped: true`**: `maxCostUsd` or the maximum charge per run is below the cost of the remaining work. Raise it or monitor fewer products.
+- **Run seems slow**: seller lookups can take 1 to 4 minutes per batch. Keep checking with `get-actor-run` instead of starting the run again.
