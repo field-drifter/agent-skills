@@ -1,0 +1,22 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors
+.idea/
+.vscode/
+*.swp
+
+# Local environment and secrets
+.env
+.env.*
+*.pem
+
+# Dependencies and logs
+node_modules/
+*.log
+
+# Local agent config that may hold tokens
+.cursor/mcp.json
+.mcp.json
+mcp_config.json
