@@ -43,7 +43,7 @@ All inputs are optional in the schema; a run without a brand uses the defaults.
 | `trackHistory` | boolean | `true` | Compares with the previous run of the same brand, country and prompts |
 | `historyStoreName` | string | `ai-visibility-history` | Key-value store that keeps the snapshots |
 | `reportBrandName` | string | none | Replaces the heading of `AUDIT_REPORT.html`, for example an agency name |
-| `demoMode` | boolean | `false` | Labelled sample data, no AI engine called, never charged |
+| `demoMode` | boolean | `false` | Clearly labelled sample data, no AI engine called. Demo checks are not charged; only Apify's $0.005 start fee applies |
 | `alertWebhookUrl` | string | none | Public https URL that gets one message when visibility drops versus the previous run |
 | `alertDropPoints` | number | `5` | Drop in percentage points that triggers the alert, 0.1 to 100 |
 | `geminiApiKey`, `anthropicApiKey`, `openaiApiKey`, `perplexityApiKey` | string (secret) | none | Optional own keys, billed at the lower own-key rate |

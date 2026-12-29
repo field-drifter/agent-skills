@@ -172,7 +172,7 @@ For Claude.ai, zip one skill folder (the folder itself at the top level of the z
 
 ## Cost and sample runs
 
-Runs are billed per event by Apify. Current prices are on each Store page. The brand visibility, keyword, backlink and Google Shopping skills each start with a free sample run (`demoMode` or `sampleMode`) so you can check the output fields before a live run. Cloud FFmpeg has no sample mode: a run with empty input processes a short sample clip and is charged as a normal run. Free Apify plans get a limited free allowance or sample output, depending on the Actor; the skill files say which.
+Runs are billed per event by Apify. Current prices are on each Store page. The brand visibility, keyword, backlink and Google Shopping skills each have a sample run (`demoMode` or `sampleMode`) so you can check the output fields before a live run. For the brand visibility skill, demo checks are not charged, but Apify's $0.005 start fee still applies to the run. Cloud FFmpeg has no sample mode: a run with empty input processes a short sample clip and is charged as a normal run. Free Apify plans get a limited free allowance or sample output, depending on the Actor; the skill files say which.
 
 ## Help
 
