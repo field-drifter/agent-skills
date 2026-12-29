@@ -42,7 +42,7 @@ The Actor is exposed as the tool `field_drifter--google-ai-keyword-search-volume
 | `includeAiDemand` | boolean | `true` | Adds AI search volume, the AI-to-Google ratio and GEO scoring |
 | `location` | string | `"US"` | Country code or name, for example `US`, `GB`, `DE` |
 | `locationCode` | integer | none | Numeric location code, for example `1013962` Los Angeles, `1023191` New York, `1006886` London. Required for `local_keywords`. A city code in `keywords` mode switches the run to local pricing |
-| `language` | string | `"en"` | Language code, for example `en`, `de`, `ja` |
+| `language` | string | empty | Leave empty (or send `"auto"`) to use English where the country supports it, otherwise the country's local language, for example `de` for Germany or `ja` for Japan. A language the country does not support is rejected before anything is charged, and the error lists the supported codes. Each country supports only certain languages; see the Actor README |
 | `brandName` | string | none | Filled into the ready-made visibility tracker input in `SUMMARY` |
 | `brandDomain` | string | none | Filled into the ready-made visibility tracker input in `SUMMARY` |
 | `demoMode` | boolean | `false` | Sample rows with the same fields, at no charge. Sample numbers are made up |
