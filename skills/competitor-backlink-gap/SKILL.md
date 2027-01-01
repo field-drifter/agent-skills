@@ -11,7 +11,7 @@ metadata:
 
 # Competitor backlink gap
 
-Runs the Apify Actor [Competitor Backlink Gap & Referring Domains for Outreach](https://apify.com/field_drifter/competitor-backlink-gap-api). It returns up to 1,000 referring domains that link to every competitor listed but not to the target site, each scored by outreach priority.
+Runs the Apify Actor [Backlink Checker & Competitor Link Gap for Outreach](https://apify.com/field_drifter/competitor-backlink-gap-api). It returns up to 1,000 referring domains that link to every competitor listed but not to the target site, each scored by outreach priority.
 
 ## Connect
 

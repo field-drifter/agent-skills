@@ -11,7 +11,7 @@ metadata:
 
 # Google and AI keyword search volume
 
-Runs the Apify Actor [Keyword Search Volume: Google & AI Search Volume, GEO Score](https://apify.com/field_drifter/google-ai-keyword-search-volume). Each keyword comes back as one row with Google search volume, AI search volume (how often it is asked in AI assistants), CPC, trends and a GEO opportunity score from 0 to 100.
+Runs the Apify Actor [Google Keyword Planner & AI Search Volume: CPC & GEO](https://apify.com/field_drifter/google-ai-keyword-search-volume). Each keyword comes back as one row with Google search volume, AI search volume (how often it is asked in AI assistants), CPC, trends and a GEO opportunity score from 0 to 100.
 
 ## Connect
 

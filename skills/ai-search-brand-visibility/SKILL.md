@@ -36,8 +36,8 @@ All inputs are optional in the schema; a run without a brand uses the defaults.
 | `category` | string | none | With the default prompts left untouched, writes 10 buyer prompts for this category at no extra cost. Ignored if you enter your own prompts |
 | `engines` | array of strings | `["gemini"]` | Any of `gemini`, `google_ai_overview`, `claude`, `openai`, `perplexity` |
 | `repeats` | integer | `1` | 1 to 5. Every repeat is billed as a normal check |
-| `country` | string | `"US"` | `US`, `GB`, `CA`, `AU`, `DE`, `FR`, `ES`, `IT`, `NL`, `SE`, `IN`, `SG`, `AE`, `JP`, `KR`, `HK`, `CN`, `BR`, `MX`. Not applied to Google AI Overviews |
-| `includeRawAnswers` | boolean | `false` | Adds the full answer text to each row |
+| `country` | string | `"US"` | `US`, `GB`, `CA`, `AU`, `DE`, `FR`, `ES`, `IT`, `NL`, `SE`, `IN`, `SG`, `AE`, `JP`, `KR`, `HK`, `CN`, `BR`, `MX`, `PL`, `PT`, `AT`, `CH`, `BE`, `IE`, `NZ`, `DK`, `NO`, `FI`, `CZ`, `TW`, `ZA`, `IL`. Not applied to Google AI Overviews |
+| `includeRawAnswers` | boolean | `true` | Adds the full answer text to each row; set `false` to keep only the short snippet |
 | `includeSummaryReport` | boolean | `true` | Adds the summary row and saves `OUTPUT`, `AUDIT_REPORT.html` and `CITATION_GAPS.csv` |
 | `verifyCitationUrls` | boolean | `false` | Adds the HTTP status of citation-gap pages to `CITATION_GAPS.csv` |
 | `trackHistory` | boolean | `true` | Compares with the previous run of the same brand, country and prompts |

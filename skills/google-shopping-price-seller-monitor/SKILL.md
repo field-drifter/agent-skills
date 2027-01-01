@@ -11,7 +11,7 @@ metadata:
 
 # Google Shopping price and seller monitor
 
-Runs the Apify Actor [Google Shopping Price & Seller Monitor](https://apify.com/field_drifter/google-shopping-price-seller-monitor). For each product keyword or SKU it returns the Google Shopping listings, then looks up the sellers of the matching products and reports the lowest, highest and median price, the price spread, the buy-box seller, direct merchant links, MAP violations, sellers outside an approved list, and changes since the previous run.
+Runs the Apify Actor [Google Shopping Scraper: Price, Sellers & MAP Monitor](https://apify.com/field_drifter/google-shopping-price-seller-monitor). For each product keyword or SKU it returns the Google Shopping listings, then looks up the sellers of the matching products and reports the lowest, highest and median price, the price spread, the buy-box seller, direct merchant links, MAP violations, sellers outside an approved list, and changes since the previous run.
 
 ## Connect
 
@@ -36,19 +36,19 @@ The Actor is exposed as the tool `field_drifter--google-shopping-price-seller-mo
 | Input | Type | Default | Notes |
 |---|---|---|---|
 | `mode` | string | `"search_and_sellers"` | See modes above |
-| `queries` | array of strings | `["Dyson V15 Detect"]` | Product names or model numbers, up to 100 per run, each up to 200 characters, for example `Sony WH-1000XM5`. Longer terms are shortened to 200 characters with a warning in `SUMMARY.warnings`. Barcodes are not a reliable search: a search that is only a 12 to 14 digit barcode is skipped at no charge when `expectedBrand` is empty, and the other searches still run. Each skipped search returns a row with `recordType: "error"` that explains the fix in `errorMessage`. ISBNs starting with 978 or 979 are still searched. Required in `search` and `search_and_sellers` modes. Duplicates removed. Each query that the data provider bills is charged as one `shopping-search` on a live run |
+| `queries` | array of strings | `["Dyson V15 Detect"]` | Product names or model numbers, up to 100 per run, each up to 200 characters, for example `Sony WH-1000XM5`. Longer terms are shortened to 200 characters with a warning in `SUMMARY.warnings`. Barcodes and ISBNs are not a reliable search: an item that is only a 12 to 14 digit barcode or ISBN is skipped at no charge, whether or not `expectedBrand` is set, and the other searches still run. Each skipped item returns a row with `recordType: "error"` that explains the fix in `errorMessage`. Required in `search` and `search_and_sellers` modes. Duplicates removed. Each completed search is charged as one `shopping-search` on a live run |
 | `sellerTargets` | array of objects | `[]` | For `seller_lookup` mode, up to 100 per run. Each object needs `product_id`, `gid` and `data_docid` together; a target missing any of the three, or with an invalid ID, is skipped and reported, not looked up. If every target in `seller_lookup` mode is missing an ID or has an invalid one, a live run fails without a charge. Each ID must be 3-128 characters of letters, numbers, underscores, colons or hyphens. Optional per target: `title`, `mapPrice`, `authorizedSellers` (these override the run-level values for that product) |
-| `location` | string | `"US"` | One of 27 markets: `US`, `GB`, `CA`, `AU`, `DE`, `FR`, `ES`, `IT`, `NL`, `SE`, `NO`, `DK`, `FI`, `BE`, `AT`, `CH`, `IE`, `PL`, `PT`, `JP`, `SG`, `NZ`, `MX`, `BR`, `IN`, `AE`, `KR`. One market per run |
-| `language` | string | `"en"` | `en`, `de`, `fr`, `es`, `it`, `nl` |
+| `location` | string | `"US"` | One of 45 markets: `US`, `GB`, `CA`, `AU`, `DE`, `FR`, `ES`, `IT`, `NL`, `SE`, `NO`, `DK`, `FI`, `BE`, `AT`, `CH`, `IE`, `PL`, `PT`, `JP`, `SG`, `NZ`, `MX`, `BR`, `IN`, `AE`, `KR`, `AR`, `CL`, `CO`, `CZ`, `GR`, `HU`, `ID`, `IL`, `MY`, `PH`, `RO`, `SA`, `SK`, `ZA`, `TH`, `TR`, `UA`, `VN`. One market per run |
+| `language` | string | `"auto"` | `auto` or one of 32 languages: `en`, `de`, `fr`, `es`, `it`, `nl`, `ja`, `ko`, `pt`, `pt-br`, `pt-pt`, `pl`, `sv`, `no`, `da`, `fi`, `ar`, `hi`, `cs`, `el`, `hu`, `ro`, `sk`, `id`, `ms`, `fil`, `th`, `vi`, `tr`, `uk`, `he`, `iw`. `auto` uses the country's main language, for example `de` for `DE` or `ja` for `JP`, or `en` where that language is not supported |
 | `expectedBrand` | string | none | Brand used to check that the search returned the right product family, up to 100 characters; longer names are shortened with a warning in `SUMMARY.warnings`. Set it to the user's brand when you know it; otherwise leave it blank and the Actor derives the match words from each query. If the results fall below `minBrandMatchRatio`, the Actor retries the search once, then sets `lowRelevanceWarning` and skips seller lookups for that query |
 | `minBrandMatchRatio` | number | `0.2` | 0.05 to 1.0. Share of results that must match the brand or query words |
-| `maxSellerLookupsPerQuery` | integer | `3` | 0 to 10. Matching products per query that get a full seller lookup in `search_and_sellers` mode. Each lookup that the data provider bills is charged on a live run. The Actor attempts at most 100 seller lookups per run, then stops with `budgetStopped: true`; split larger product lists into several runs |
+| `maxSellerLookupsPerQuery` | integer | `3` | 0 to 10. Matching products per query that get a full seller lookup in `search_and_sellers` mode. Each completed lookup is charged on a live run. The Actor attempts at most 100 seller lookups per run, then stops with `budgetStopped: true`; split larger product lists into several runs |
 | `mapPrice` | number | none | Minimum Advertised Price, a number of at least 0.01 (for example, `348`). New, in-stock offers and offers with an unknown condition listed below it are flagged as MAP violations, except on low-relevance rows |
 | `authorizedSellers` | array of strings | `[]` | Approved seller names, case-insensitive, up to 200. Any other seller on a monitored product is listed in `unauthorizedSellers` |
 | `excludeUsedFromMap` | boolean | `true` | Leaves used, refurbished, open-box and out-of-stock offers out of MAP flags. They still appear in the seller list |
 | `diffMode` | boolean | `false` | Compares this run with the previous snapshot of the same watchlist and reports price changes, new or removed sellers, buy-box switches and MAP changes. Not billed separately |
 | `watchlistKey` | string | `"default-watchlist"` | Names the saved snapshot for Diff Mode. 1-64 letters, numbers, hyphens or underscores. Use one key per product set or client |
-| `diffStoreName` | string | `"field-drifter-shopping-diff"` | Named key-value store that keeps the snapshots between runs. 3-63 letters, numbers or hyphens; cannot start or end with a hyphen |
+| `diffStoreName` | string | `"field-drifter-shopping-diff-v2"` | Named key-value store that keeps the snapshots between runs. 3-63 letters, numbers or hyphens; cannot start or end with a hyphen |
 | `onlyChanges` | boolean | `false` | With Diff Mode on and a baseline present, outputs only products that changed |
 | `maxCostUsd` | number | none | Spend ceiling for the run, at least `$0.03`. The Actor stops before any new search or seller lookup that would go over it |
 | `demoMode` | boolean | `false` | Returns sample records with the same fields, no live lookup, no charge |
@@ -63,13 +63,13 @@ Billed per event by Apify. The price depends on the user's Apify plan tier.
 
 | Event | What it bills | FREE / BRONZE | SILVER | GOLD |
 |---|---|---|---|---|
-| `run-start` | Once per paid run (base price), charged together with the first search or seller lookup that the data provider bills | $0.018 | $0.0165 | $0.015 |
+| `run-start` | Once per paid run (base price), charged together with the first completed search or seller lookup | $0.018 | $0.0165 | $0.015 |
 | `shopping-search` | One keyword or SKU search, up to 40 listings | $0.045 | $0.041 | $0.038 |
-| `seller-lookup` | One product's seller list, up to 10 sellers, whenever the data provider bills the lookup, including lookups with no offers | $0.012 | $0.011 | $0.010 |
+| `seller-lookup` | One product's seller list, up to 10 sellers, per completed lookup, including lookups with no offers | $0.012 | $0.011 | $0.010 |
 
 Examples at FREE / BRONZE prices: one search is $0.018 + $0.045 = $0.063; one search plus 3 seller lookups is $0.099; one direct seller lookup is $0.018 + $0.012 = $0.030. Sample runs, including every run on a free plan, are not charged. Current prices are on the Store page.
 
-The base price (`run-start`) is charged only together with the first search or seller lookup that the data provider bills. Runs stopped before that, or where every search and seller lookup failed on the provider side, cost nothing. Searches and seller lookups are charged whenever the shopping data provider processes and bills the task, including zero-result searches or lookups; upstream errors and timeouts are not charged. Diff Mode, input validation, and relevance retries cost nothing extra.
+The base price (`run-start`) is charged once per run, together with the first completed search or seller lookup. Searches and seller lookups are billed per completed search or seller lookup, including zero-result searches or lookups. Failed searches and seller lookups are not charged. Diff Mode, input validation, and relevance retries cost nothing extra.
 
 ## How to run
 
@@ -78,7 +78,7 @@ The base price (`run-start`) is charged only together with the first search or s
 3. Put all queries in one `queries` array so the check is one run, not one run per query. In `search_and_sellers` mode, if the number of queries times `maxSellerLookupsPerQuery` is over 100, lower `maxSellerLookupsPerQuery` or split the queries across runs.
 4. Keep `maxSellerLookupsPerQuery` at 3 unless the user wants more products audited per query. Use `"mode": "search"` when the user only needs listing prices.
 5. Add `mapPrice` and `authorizedSellers` only if the user gives them. For change tracking, set `"diffMode": true` and a stable `watchlistKey`.
-6. Start the run asynchronously. Seller lookups run through an upstream queue and a batch can take 1 to 4 minutes, so do not wait on one blocking call. Start the run, then check it with `get-actor-run` until it finishes. A run that is still going is not an empty result.
+6. Start the run asynchronously. Seller lookups can take 1 to 4 minutes per batch, so do not wait on one blocking call. Start the run, then check it with `get-actor-run` until it finishes. A run that is still going is not an empty result.
 7. Read the dataset rows and the `SUMMARY` record. Check `sampleMode` before presenting prices as real, and check `lowRelevanceWarning` before trusting a product match. Report MAP violations and unauthorized sellers first.
 
 ## Example prompts
@@ -136,7 +136,7 @@ The `SUMMARY` key-value record holds `sampleMode`, `sampleReason` (`demo_mode` o
 - **`lowRelevanceWarning: true`**: Google Shopping returned unrelated products, no results, or the search failed. Read the row's `errorMessage`. For unrelated products, check `expectedBrand` and make the query more specific (brand plus model); for no results, try a broader product name.
 - **Seller target skipped**: `product_id`, `gid` or `data_docid` was missing or invalid. All three are required; copy them from the same row of a recent live run in the same `location`.
 - **Input error about queries**: `queries` is required in `search` and `search_and_sellers` modes. There is no `keywords` input.
-- **A row has `recordType: "error"` and says a barcode was skipped**: that item in `queries` is only a 12 to 14 digit barcode, so it was not searched and not charged. The run still succeeds and the other searches still run; `SUMMARY.skippedBarcodeQueries` gives the count. Replace the barcode in `queries` with the product name or model number, like `["Sony WH-1000XM5"]`.
+- **A row has `recordType: "error"` and says a barcode or ISBN was skipped**: that item in `queries` is only a 12 to 14 digit barcode or ISBN, so it was not searched and not charged. The run still succeeds and the other searches still run; `SUMMARY.skippedBarcodeQueries` gives the count. Replace the barcode or ISBN in `queries` with the product name, model number or book title, like `["Sony WH-1000XM5"]`.
 - **`watchlistKey` rejected**: use only letters, numbers, hyphens and underscores, up to 64 characters.
 - **`diff` shows `baseline_seeded`**: the first run of this watchlist has nothing to compare with.
 - **Run stops early or `budgetStopped: true`**: read `SUMMARY.budgetStopReason` for the cause. If `maxCostUsd` or the maximum charge per run was too low, raise it or monitor fewer products. Other causes are the 100 seller lookup limit per run, the run timeout, the service's daily capacity or a billing error; follow the instructions in `budgetStopReason`.
